@@ -22,6 +22,7 @@ const ALIASES_CADASTRO_CONSELHEIRO = {
   name: 'nome',
   password: 'senha',
   phone: 'telefone',
+  title: 'cargo',
   bio: 'sobre',
   specialty: 'areas',
   hourlyRate: 'valorSessao',
@@ -100,6 +101,7 @@ export default function CadastroConselheiroPage() {
 
       const valorNumerico = parseFloat(dados.valorSessao.replace(',', '.')) || 150.0
       await specialistService.createProfile({
+        title: dados.cargo,
         bio: dados.sobre,
         specialty: dados.areas.join(', '),
         hourlyRate: valorNumerico,
