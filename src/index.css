@@ -30,6 +30,29 @@
   --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
  --animate-aparecer: aparecer 0.5s var(--ease-suave) both;
  --animate-seta-scroll: seta-scroll 1.6s ease-in-out infinite;
+ --animate-entrada: entrada 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+ --animate-flutuar: flutuar 6s ease-in-out infinite;
+ --animate-girar-lento: girar-lento 60s linear infinite;
+ --animate-pulsar: pulsar 2s ease-in-out infinite;
+
+  @keyframes entrada {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes flutuar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  @keyframes girar-lento {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes pulsar {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+  }
 
   @keyframes aparecer {
     from {
@@ -185,4 +208,20 @@ html {
     transition-duration: 0.01ms !important;
     animation: none !important;
   }
+  .revelar {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Revelar ao rolar (usado pelo componente Revelar) */
+.revelar {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--atraso, 0ms);
+}
+.revelar.revelar-visivel {
+  opacity: 1;
+  transform: none;
 }
