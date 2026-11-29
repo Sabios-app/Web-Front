@@ -85,13 +85,28 @@ export function mapearMentoriaApi(mentoring) {
     especialistaFoto: specialistUser?.avatarUrl || AVATAR_PADRAO,
     clienteNome: client?.name || 'Empreendedor Sábios',
     clienteFoto: client?.avatarUrl || AVATAR_PADRAO,
+    scheduledAt: mentoring?.scheduledAt ?? null,
     data: formatarDataBR(mentoring?.scheduledAt),
     horario: formatarHoraBR(mentoring?.scheduledAt),
     emBreveTexto: infoStatus.rotulo,
     tema: mentoring?.title || mentoring?.description || 'Sessão de mentoria',
     resumo: mentoring?.description || mentoring?.doubts || 'Sessão registrada na plataforma.',
-    notaDada: mentoring?.review?.rating ?? null,
+    notaDada: null,
     linkChamada: mentoring?.meetingLink || null,
+    duvidas: mentoring?.doubts || '',
     perguntasAnotadas: mentoring?.doubts ? [mentoring.doubts] : [],
   }
+}
+
+/**
+ * Preenche `notaDada` das mentorias a partir das avaliações do cliente
+ * (`GET /reviews/me`), associando por `mentoringId`.
+ */
+export function anexarNotasAvaliacao(mentorias, reviews) {
+  const notas = new Map()
+  for (const review of Array.isArray(reviews) ? reviews : []) {
+    const id = review?.mentoringId ?? review?.mentoring?.id
+    if (id !== undefined && id !== null) notas.set(String(id), Number(review.rating))
+  }
+  return mentorias.map((m) => ({ ...m, notaDada: notas.get(String(m.id)) ?? null }))
 }

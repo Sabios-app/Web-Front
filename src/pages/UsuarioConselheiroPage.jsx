@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Clock,
+  ClipboardList,
   Inbox,
   Star,
 } from 'lucide-react'
@@ -14,6 +15,7 @@ import CabecalhoConselheiro from './usuario/conselheiro/CabecalhoConselheiro'
 import DisponibilidadeAgendaConselheiro from './usuario/conselheiro/DisponibilidadeAgendaConselheiro'
 import ListaSessoesConselheiro from './usuario/conselheiro/ListaSessoesConselheiro'
 import MetricasConselheiro from './usuario/conselheiro/MetricasConselheiro'
+import PlanoDeAcaoConselheiro from './usuario/conselheiro/PlanoDeAcaoConselheiro'
 import ProximaSessaoConselheiro from './usuario/conselheiro/ProximaSessaoConselheiro'
 import SolicitacoesPendentesConselheiro from './usuario/conselheiro/SolicitacoesPendentesConselheiro'
 
@@ -26,16 +28,18 @@ export default function UsuarioConselheiroPage() {
       id: 'sessoes',
       icone: CalendarDays,
       rotulo: 'Sessões Agendadas',
-      contador: conselheiro.sessoesAgendadas.length + 1,
+      contador: undefined,
     },
     {
       id: 'solicitacoes',
       icone: Inbox,
       rotulo: 'Solicitações Pendentes',
-      contador:
-        conselheiro.solicitacoesPendentes.length > 0
-          ? conselheiro.solicitacoesPendentes.length
-          : undefined,
+      contador: undefined,
+    },
+    {
+      id: 'plano',
+      icone: ClipboardList,
+      rotulo: 'Plano de ação',
     },
     {
       id: 'disponibilidade',
@@ -120,16 +124,14 @@ export default function UsuarioConselheiroPage() {
 
           <div className="mt-6">
             {abaAtiva === 'sessoes' && (
-              <ListaSessoesConselheiro
-                sessoes={conselheiro.sessoesAgendadas}
-              />
+              <ListaSessoesConselheiro />
             )}
 
             {abaAtiva === 'solicitacoes' && (
-              <SolicitacoesPendentesConselheiro
-                solicitacoesIniciais={conselheiro.solicitacoesPendentes}
-              />
+              <SolicitacoesPendentesConselheiro />
             )}
+
+            {abaAtiva === 'plano' && <PlanoDeAcaoConselheiro />}
 
             {abaAtiva === 'disponibilidade' && (
               <DisponibilidadeAgendaConselheiro
@@ -138,9 +140,7 @@ export default function UsuarioConselheiroPage() {
             )}
 
             {abaAtiva === 'avaliacoes' && (
-              <AvaliacoesConselheiro
-                avaliacoes={conselheiro.avaliacoesRecentes}
-              />
+              <AvaliacoesConselheiro />
             )}
           </div>
         </div>

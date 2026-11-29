@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BadgeStatusMentoria from '../../../components/mentoria/BadgeStatusMentoria'
 import FiltroStatusMentoria from '../../../components/mentoria/FiltroStatusMentoria'
-import { filtrarMentoriasPorStatus } from '../../../utils/mentoriaStatus'
+import { STATUS_MENTORIA, filtrarMentoriasPorStatus } from '../../../utils/mentoriaStatus'
 
 export default function HistoricoMentoriasCliente({ historico }) {
   const [filtroStatus, setFiltroStatus] = useState('ALL')
@@ -81,8 +81,19 @@ export default function HistoricoMentoriasCliente({ historico }) {
                 </div>
               </div>
 
-              {h.especialistaId && (
+              {(h.especialistaId || (h.status === STATUS_MENTORIA.COMPLETED && !h.notaDada)) && (
                 <div className="flex flex-col gap-2 sm:items-end">
+                  {h.status === STATUS_MENTORIA.COMPLETED && !h.notaDada && (
+                    <Link
+                      to="/usuario/cliente/avaliacoes"
+                      aria-label={`Avaliar mentoria com ${h.especialistaNome}`}
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-verde-petroleo px-4 text-xs font-bold text-white transition hover:bg-verde-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dourado-foco"
+                    >
+                      <Star size={14} aria-hidden="true" />
+                      Avaliar
+                    </Link>
+                  )}
+                  {h.especialistaId && (
                   <Link
                     to={`/especialistas/${h.especialistaId}`}
                     className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border-2 border-verde-petroleo bg-white px-4 text-xs font-bold text-verde-petroleo transition hover:bg-campo"
@@ -90,6 +101,7 @@ export default function HistoricoMentoriasCliente({ historico }) {
                     <RotateCcw size={14} />
                     Agendar nova sessão
                   </Link>
+                  )}
                 </div>
               )}
             </div>
