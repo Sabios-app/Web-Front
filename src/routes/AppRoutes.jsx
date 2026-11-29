@@ -85,7 +85,7 @@ export default function AppRoutes() {
             />
           ),
         )}
-        {["agenda", "solicitacoes", "mensagens", "avaliacoes", "perfil"].map(
+        {["agenda", "plano", "solicitacoes", "mensagens", "avaliacoes", "perfil"].map(
           (secao) => (
             <Route
               key={`conselheiro-${secao}`}

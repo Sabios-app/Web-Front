@@ -98,8 +98,27 @@ export const mentoringService = {
   }
 },
 
-  async accept(id) {
-    const response = await api.patch(`/mentorings/${id}/accept`);
+  /**
+   * Aceita uma solicitação. O link da sala (https://) é opcional.
+   */
+  async accept(id, meetingLink) {
+    const link = typeof meetingLink === "string" ? meetingLink.trim() : "";
+    const response = link
+      ? await api.patch(`/mentorings/${id}/accept`, { meetingLink: link })
+      : await api.patch(`/mentorings/${id}/accept`);
+    return response.data;
+  },
+
+  /**
+   * Marca uma sessão confirmada como concluída (somente após o horário).
+   */
+  async complete(id) {
+    const response = await api.patch(`/mentorings/${id}/complete`);
+    return response.data;
+  },
+
+  async cancel(id) {
+    const response = await api.patch(`/mentorings/${id}/cancel`);
     return response.data;
   },
 
@@ -129,8 +148,6 @@ export const actionPlanService = {
     if (conselheiroNome) payload.conselheiroNome = conselheiroNome;
     if (dueDate) payload.dueDate = dueDate;
     if (mentoringId) payload.mentoringId = mentoringId;
-    // backward compat — legacy deadline field
-    if (!dueDate) payload.deadline = new Date().toISOString();
     const response = await api.post("/action-plans", payload);
     return response.data;
   },

@@ -8,11 +8,22 @@ function hoje() {
   return new Date().toISOString().slice(0, 10)
 }
 
+function mensagemErro(parsed) {
+  if (parsed.status === 403) {
+    return 'Somente o conselheiro responsável por esta mentoria pode gerenciar as tarefas.'
+  }
+  if (parsed.status === 400) {
+    return parsed.message || 'A mentoria precisa estar confirmada ou concluída e o prazo não pode ser no passado.'
+  }
+  return parsed.message
+}
+
 export default function AtribuirTarefaMentoria({ mentoringId, nomeCliente }) {
   const [tarefas, setTarefas] = useState([])
   const [titulo, setTitulo] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [erro, setErro] = useState('')
+  const [erroLista, setErroLista] = useState('')
   const [erroCampo, setErroCampo] = useState('')
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
@@ -30,10 +41,11 @@ export default function AtribuirTarefaMentoria({ mentoringId, nomeCliente }) {
             titulo: p.title,
             dueDate: p.dueDate ?? null,
             concluido: Boolean(p.completed),
+            overdue: Boolean(p.overdue),
           })),
         )
-      } catch {
-        // mantém vazio
+      } catch (err) {
+        setErroLista(mensagemErro(parseApiError(err, 'Não foi possível carregar as tarefas.')))
       } finally {
         setCarregando(false)
       }
@@ -66,13 +78,13 @@ export default function AtribuirTarefaMentoria({ mentoringId, nomeCliente }) {
           titulo: titulo.trim(),
           dueDate: dueDate || null,
           concluido: false,
+          overdue: false,
         },
       ])
       setTitulo('')
       setDueDate('')
     } catch (err) {
-      const parsed = parseApiError(err, 'Não foi possível atribuir a tarefa.')
-      setErro(parsed.message)
+      setErro(mensagemErro(parseApiError(err, 'Não foi possível atribuir a tarefa.')))
     } finally {
       setSalvando(false)
     }
@@ -92,6 +104,7 @@ export default function AtribuirTarefaMentoria({ mentoringId, nomeCliente }) {
         </div>
       </div>
 
+      <AlertaFormulario tipo="erro">{erroLista}</AlertaFormulario>
       <AlertaFormulario tipo="erro">{erro}</AlertaFormulario>
 
       {/* Lista de tarefas existentes */}
@@ -117,13 +130,17 @@ export default function AtribuirTarefaMentoria({ mentoringId, nomeCliente }) {
                   <p className={`text-sm font-semibold ${t.concluido ? 'line-through' : 'text-verde-titulo'}`}>
                     {t.titulo}
                   </p>
-                  {t.dueDate && (
-                    <p className="text-xs text-texto-secundario mt-0.5">
-                      Prazo:{' '}
-                      {new Date(t.dueDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
-                    </p>
-                  )}
+                  <p className="text-xs text-texto-secundario mt-0.5">
+                    {t.dueDate
+                      ? `Prazo: ${new Date(t.dueDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}`
+                      : 'Sem prazo'}
+                  </p>
                 </div>
+                {t.overdue && !t.concluido && (
+                  <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-800">
+                    Atrasada
+                  </span>
+                )}
                 {t.concluido && (
                   <span className="rounded-full bg-dourado-aviso px-2 py-0.5 text-[11px] font-bold text-dourado-escuro">
                     Concluída

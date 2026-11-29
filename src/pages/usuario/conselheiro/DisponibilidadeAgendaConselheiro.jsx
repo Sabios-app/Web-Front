@@ -32,7 +32,7 @@ export default function DisponibilidadeAgendaConselheiro({ diasIniciais }) {
         if (ativo && Array.isArray(dados)) {
           setDisponibilidades(dados)
         }
-      } catch (err) {
+      } catch {
         if (ativo) {
           // Fallback gracioso se não conseguir carregar da API (ex: mock ou sem token)
           if (Array.isArray(diasIniciais)) {

@@ -3,9 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { dadosCliente, dadosConselheiro } from '../data/dadosUsuario'
 import useAuth from '../hooks/useAuth'
 import AreaUsuarioLayout from '../layouts/AreaUsuarioLayout'
-import { actionPlanService, mentoringService } from '../services/sabiosServices'
+import { actionPlanService, mentoringService, reviewService } from '../services/sabiosServices'
 import {
   AVATAR_PADRAO,
+  anexarNotasAvaliacao,
   extrairListaPaginada,
   mapearMentoriaApi,
 } from '../utils/especialistaMapper'
@@ -19,6 +20,7 @@ import ConfiguracoesUsuario from './usuario/compartilhado/ConfiguracoesUsuario'
 import AgendaConselheiro from './usuario/conselheiro/AgendaConselheiro'
 import AvaliacoesConselheiro from './usuario/conselheiro/AvaliacoesConselheiro'
 import MensagensConselheiro from './usuario/conselheiro/MensagensConselheiro'
+import PlanoDeAcaoConselheiro from './usuario/conselheiro/PlanoDeAcaoConselheiro'
 import SolicitacoesPendentesConselheiro from './usuario/conselheiro/SolicitacoesPendentesConselheiro'
 
 const titulos = {
@@ -32,6 +34,7 @@ const titulos = {
   },
   conselheiro: {
     agenda: 'Minha agenda',
+    plano: 'Plano de ação dos clientes',
     solicitacoes: 'Solicitações pendentes',
     mensagens: 'Mensagens',
     avaliacoes: 'Avaliações recebidas',
@@ -55,10 +58,9 @@ function ConteudoCliente({ secao, usuario, planoVersao }) {
 function ConteudoConselheiro({ secao, usuario }) {
   const secoes = {
     agenda: <AgendaConselheiro usuario={usuario} />,
-    solicitacoes: (
-      <SolicitacoesPendentesConselheiro solicitacoesIniciais={usuario.solicitacoesPendentes} />
-    ),
-    avaliacoes: <AvaliacoesConselheiro avaliacoes={usuario.avaliacoesRecentes} />,
+    plano: <PlanoDeAcaoConselheiro />,
+    solicitacoes: <SolicitacoesPendentesConselheiro />,
+    avaliacoes: <AvaliacoesConselheiro />,
     mensagens: <MensagensConselheiro />,
     perfil: <ConfiguracoesUsuario perfil="conselheiro" usuario={usuario} />,
   }
@@ -79,10 +81,11 @@ export default function AreaUsuarioSecaoPage({ perfil }) {
 
     async function carregarDados() {
       if (perfil === 'cliente') {
-        const [nextRes, listRes, planosRes] = await Promise.allSettled([
+        const [nextRes, listRes, planosRes, avaliacoesRes] = await Promise.allSettled([
           mentoringService.getNextMentoring(),
           mentoringService.listMyMentorings(),
           actionPlanService.list(),
+          reviewService.getMy(),
         ])
 
         if (!ativo) return
@@ -94,8 +97,11 @@ export default function AreaUsuarioSecaoPage({ perfil }) {
         }
 
         if (listRes.status === 'fulfilled') {
+          const mentoriasApi = extrairListaPaginada(listRes.value).map(mapearMentoriaApi)
           setHistoricoMentorias(
-            extrairListaPaginada(listRes.value).map(mapearMentoriaApi),
+            avaliacoesRes.status === 'fulfilled'
+              ? anexarNotasAvaliacao(mentoriasApi, extrairListaPaginada(avaliacoesRes.value))
+              : mentoriasApi,
           )
         }
 
@@ -150,16 +156,6 @@ export default function AreaUsuarioSecaoPage({ perfil }) {
   }, [perfil])
 
   const usuarioBase = perfil === 'cliente' ? dadosCliente : dadosConselheiro
-  const sessoesAgendadasConselheiro =
-    historicoMentorias.length > 0
-      ? historicoMentorias
-      : usuarioBase.sessoesAgendadas || []
-
-  const solicitacoesPendentesConselheiro =
-    historicoMentorias.filter((m) => m.status === 'PENDING').length > 0
-      ? historicoMentorias.filter((m) => m.status === 'PENDING')
-      : usuarioBase.solicitacoesPendentes || []
-
   const usuario =
     perfil === 'cliente'
       ? {
@@ -176,8 +172,6 @@ export default function AreaUsuarioSecaoPage({ perfil }) {
           foto: user?.avatarUrl || usuarioBase.foto,
           proximaMentoria,
           historicoMentorias,
-          sessoesAgendadas: sessoesAgendadasConselheiro,
-          solicitacoesPendentes: solicitacoesPendentesConselheiro,
         }
 
   const titulo = titulos[perfil]?.[secao] ?? 'Área do usuário'

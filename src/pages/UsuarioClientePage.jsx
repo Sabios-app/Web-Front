@@ -8,10 +8,12 @@ import AreaUsuarioLayout from '../layouts/AreaUsuarioLayout'
 import {
   actionPlanService,
   mentoringService,
+  reviewService,
   specialistService,
 } from '../services/sabiosServices'
 import {
   AVATAR_PADRAO,
+  anexarNotasAvaliacao,
   extrairListaPaginada,
   mapearEspecialistaApi,
   mapearMentoriaApi,
@@ -44,11 +46,12 @@ export default function UsuarioClientePage() {
     let ativo = true
 
     async function carregarDadosDashboard() {
-      const [nextRes, listRes, planosRes, espRes] = await Promise.allSettled([
+      const [nextRes, listRes, planosRes, espRes, avaliacoesRes] = await Promise.allSettled([
         mentoringService.getNextMentoring(),
         mentoringService.listMyMentorings(),
         actionPlanService.list(),
         specialistService.listSpecialists({ page: 0, size: 3 }),
+        reviewService.getMy(),
       ])
 
       if (!ativo) return
@@ -60,7 +63,11 @@ export default function UsuarioClientePage() {
       }
 
       if (listRes.status === 'fulfilled') {
-        const mentorias = extrairListaPaginada(listRes.value).map(mapearMentoriaApi)
+        const mentoriasApi = extrairListaPaginada(listRes.value).map(mapearMentoriaApi)
+        const mentorias =
+          avaliacoesRes.status === 'fulfilled'
+            ? anexarNotasAvaliacao(mentoriasApi, extrairListaPaginada(avaliacoesRes.value))
+            : mentoriasApi
         setHistoricoMentorias(mentorias)
       }
 

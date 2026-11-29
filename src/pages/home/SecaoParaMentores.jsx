@@ -1,21 +1,18 @@
-import { ArrowRight, Check } from "lucide-react";
-import BotaoLink from "../../components/BotaoLink";
-import Revelar from "../../components/Revelar";
-import { imagens, vantagensMentor } from "./dadosHome";
+import { ArrowRight, Check } from 'lucide-react'
+import BotaoLink from '../../components/BotaoLink'
+import Revelar from '../../components/Revelar'
+import { imagens, vantagensMentor } from './dadosHome'
 
 export default function SecaoParaMentores() {
   return (
-    <section
-      id="para-mentores"
-      className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-24"
-    >
-      <div className="grid overflow-hidden rounded-[32px] bg-dourado-areia lg:grid-cols-[.9fr_1.1fr]">
+    <section id="para-mentores" className="mx-auto max-w-[1240px] px-5 py-20 lg:px-8 lg:py-24">
+      <Revelar className="grid overflow-hidden rounded-[32px] bg-dourado-areia lg:grid-cols-[.9fr_1.1fr]">
         <div className="relative min-h-[320px] lg:min-h-[500px]">
           <img
             src={imagens.paraMentores}
             alt="Mentor sênior orientando um empreendedor"
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 hover:scale-105"
           />
         </div>
 
@@ -56,7 +53,7 @@ export default function SecaoParaMentores() {
             </BotaoLink>
           </div>
         </div>
-      </div>
+      </Revelar>
     </section>
   );
 }

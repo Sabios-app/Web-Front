@@ -53,7 +53,7 @@ export default function CardAgendamento({ especialista }) {
         if (ativo && Array.isArray(slots)) {
           setSlotsDisponiveis(slots)
         }
-      } catch (err) {
+      } catch {
         // Ignora silenciosamente ou mantém fallback manual se a API não estiver respondendo
       } finally {
         if (ativo) setCarregandoSlots(false)
