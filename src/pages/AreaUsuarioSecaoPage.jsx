@@ -5,7 +5,6 @@ import useAuth from '../hooks/useAuth'
 import AreaUsuarioLayout from '../layouts/AreaUsuarioLayout'
 import { actionPlanService, mentoringService, reviewService } from '../services/sabiosServices'
 import {
-  AVATAR_PADRAO,
   anexarNotasAvaliacao,
   extrairListaPaginada,
   mapearMentoriaApi,
@@ -160,16 +159,16 @@ export default function AreaUsuarioSecaoPage({ perfil }) {
     perfil === 'cliente'
       ? {
           ...usuarioBase,
-          nome: user?.name || usuarioBase.nome,
-          foto: user?.avatarUrl || AVATAR_PADRAO,
+          nome: user?.name || '',
+          foto: user?.avatarUrl || null,
           proximaMentoria,
           historicoMentorias,
           planoDeAcao,
         }
       : {
           ...usuarioBase,
-          nome: user?.name || usuarioBase.nome,
-          foto: user?.avatarUrl || usuarioBase.foto,
+          nome: user?.name || '',
+          foto: user?.avatarUrl || null,
           proximaMentoria,
           historicoMentorias,
         }

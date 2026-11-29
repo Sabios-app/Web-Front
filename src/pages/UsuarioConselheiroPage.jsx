@@ -6,6 +6,7 @@ import {
   Star,
 } from 'lucide-react'
 import { useState } from 'react'
+import useAuth from '../hooks/useAuth'
 import BlocoDicas from '../components/feedback/BlocoDicas'
 import NavegacaoAbas from '../components/navigation/NavegacaoAbas'
 import { dadosConselheiro } from '../data/dadosUsuario'
@@ -20,7 +21,12 @@ import ProximaSessaoConselheiro from './usuario/conselheiro/ProximaSessaoConselh
 import SolicitacoesPendentesConselheiro from './usuario/conselheiro/SolicitacoesPendentesConselheiro'
 
 export default function UsuarioConselheiroPage() {
-  const [conselheiro] = useState(dadosConselheiro)
+  const { user } = useAuth()
+  const [conselheiro] = useState({
+    ...dadosConselheiro,
+    nome: user?.name || '',
+    foto: user?.avatarUrl || null,
+  })
   const [disponivel, setDisponivel] = useState(dadosConselheiro.disponivel)
   const [abaAtiva, setAbaAtiva] = useState('sessoes')
   const abas = [

@@ -46,7 +46,7 @@ const DEFAULT_TIPO = { Icone: BookCheck, rota: (perfil) => `/usuario/${perfil}` 
 export default function BotaoNotificacoes({ tipoUsuario }) {
   const [aberto, setAberto] = useState(false)
   const [notificacoes, setNotificacoes] = useState([])
-  const [contador, setContador] = useState(0)
+  const [contador, setContador] = useState(null)
   const painelRef = useRef(null)
   const navigate = useNavigate()
   const perfil = tipoUsuario === 'Conselheiro' ? 'conselheiro' : 'cliente'
@@ -55,7 +55,7 @@ export default function BotaoNotificacoes({ tipoUsuario }) {
   const atualizarContador = useCallback(async () => {
     try {
       const data = await notificationService.getUnreadCount()
-      setContador(data?.count ?? 0)
+      setContador(typeof data?.count === 'number' ? data.count : null)
     } catch {
       // silencia erros de polling
     }
@@ -143,7 +143,7 @@ export default function BotaoNotificacoes({ tipoUsuario }) {
         className="relative flex h-12 w-12 items-center justify-center rounded-full bg-white text-verde-petroleo shadow-sm hover:bg-campo"
       >
         <Bell size={22} aria-hidden="true" />
-        {contador > 0 && (
+        {typeof contador === 'number' && contador > 0 && (
           <span className="absolute right-1.5 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-dourado px-1 text-[11px] font-bold text-verde-escuro">
             {contador > 99 ? '99+' : contador}
           </span>
@@ -159,7 +159,7 @@ export default function BotaoNotificacoes({ tipoUsuario }) {
         >
           <div className="flex items-center justify-between border-b border-divisoria px-4 py-3">
             <h2 className="font-titulo text-lg text-verde-titulo">Notificações</h2>
-            {contador > 0 && (
+            {typeof contador === 'number' && contador > 0 && (
               <button
                 type="button"
                 onClick={marcarTodasComoLidas}

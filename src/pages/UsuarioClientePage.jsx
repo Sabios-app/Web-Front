@@ -12,7 +12,6 @@ import {
   specialistService,
 } from '../services/sabiosServices'
 import {
-  AVATAR_PADRAO,
   anexarNotasAvaliacao,
   extrairListaPaginada,
   mapearEspecialistaApi,
@@ -36,8 +35,8 @@ export default function UsuarioClientePage() {
 
   const cliente = {
     ...dadosCliente,
-    nome: user?.name || dadosCliente.nome,
-    foto: user?.avatarUrl || AVATAR_PADRAO,
+    nome: user?.name || '',
+    foto: user?.avatarUrl || null,
     historicoMentorias,
     conselheirosRecomendados,
   }
