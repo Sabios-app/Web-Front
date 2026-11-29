@@ -29,7 +29,13 @@ const ALIASES_CADASTRO_CONSELHEIRO = {
 }
 
 const CAMPOS_ETAPA_1 = ['nome', 'email', 'senha', 'telefone']
-const CAMPOS_CONSELHEIRO = [...CAMPOS_ETAPA_1, 'sobre', 'areas', 'valorSessao']
+const CAMPOS_CONSELHEIRO = [
+  ...CAMPOS_ETAPA_1,
+  'cargo',
+  'sobre',
+  'areas',
+  'valorSessao',
+]
 
 export default function CadastroConselheiroPage() {
   const navigate = useNavigate()
