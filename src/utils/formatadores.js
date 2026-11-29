@@ -8,6 +8,15 @@ export function formatarReais(valor) {
   })
 }
 
+export function obterIniciais(nome) {
+  const partes = String(nome ?? '').trim().split(/\s+/).filter(Boolean)
+  if (partes.length === 0) return ''
+  const iniciais = partes.length === 1
+    ? partes[0].slice(0, 1)
+    : `${partes[0].slice(0, 1)}${partes.at(-1).slice(0, 1)}`
+  return iniciais.toLocaleUpperCase('pt-BR')
+}
+
 export function formatarNota(nota) {
   const numero = Number(nota)
   if (!Number.isFinite(numero)) return '5,0'

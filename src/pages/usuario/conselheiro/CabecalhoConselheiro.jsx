@@ -1,5 +1,6 @@
 import { CheckCircle2, ExternalLink, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { obterIniciais } from '../../../utils/formatadores'
 
 export default function CabecalhoConselheiro({
   conselheiro,
@@ -12,11 +13,17 @@ export default function CabecalhoConselheiro({
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-5">
           <div className="relative">
-            <img
-              src={conselheiro.foto}
-              alt={conselheiro.nome}
-              className="h-20 w-20 rounded-full border-2 border-verde-petroleo object-cover shadow-sm sm:h-24 sm:w-24"
-            />
+            {conselheiro.foto ? (
+              <img
+                src={conselheiro.foto}
+                alt={conselheiro.nome || ''}
+                className="h-20 w-20 rounded-full border-2 border-verde-petroleo object-cover shadow-sm sm:h-24 sm:w-24"
+              />
+            ) : (
+              <span className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-verde-petroleo bg-campo text-xl font-bold text-verde-petroleo sm:h-24 sm:w-24" aria-hidden="true">
+                {obterIniciais(conselheiro.nome) || '—'}
+              </span>
+            )}
             <span
               className={`absolute bottom-1 right-1 h-5 w-5 rounded-full border-2 border-white ${
                 disponivel ? 'bg-emerald-500' : 'bg-gray-400'
@@ -35,9 +42,11 @@ export default function CabecalhoConselheiro({
               </span>
             </div>
 
-            <h1 className="mt-1 font-titulo text-2xl font-bold text-verde-titulo sm:text-3xl">
-              {conselheiro.nome}
-            </h1>
+            {conselheiro.nome && (
+              <h1 className="mt-1 font-titulo text-2xl font-bold text-verde-titulo sm:text-3xl">
+                {conselheiro.nome}
+              </h1>
+            )}
 
             <p className="text-base text-texto-secundario sm:text-lg">
               {conselheiro.cargo} • {conselheiro.area} ({conselheiro.cidade})

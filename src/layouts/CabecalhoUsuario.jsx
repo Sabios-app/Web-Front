@@ -1,5 +1,6 @@
 import BotaoNotificacoes from '../components/usuario/BotaoNotificacoes'
 import LinkMenuUsuario from '../components/usuario/LinkMenuUsuario'
+import { obterIniciais } from '../utils/formatadores'
 
 export default function CabecalhoUsuario({ usuario, tipoUsuario, menu }) {
   return (
@@ -9,10 +10,16 @@ export default function CabecalhoUsuario({ usuario, tipoUsuario, menu }) {
         <div className="flex items-center gap-4">
           <BotaoNotificacoes tipoUsuario={tipoUsuario} />
           <div className="hidden text-right sm:block">
-            <p className="font-bold text-verde-titulo">{usuario.nome}</p>
+            {usuario.nome && <p className="font-bold text-verde-titulo">{usuario.nome}</p>}
             <p className="text-sm text-texto-secundario">Configurações</p>
           </div>
-          <img src={usuario.foto} alt="" className="h-12 w-12 rounded-full object-cover" />
+          {usuario.foto ? (
+            <img src={usuario.foto} alt="" className="h-12 w-12 rounded-full object-cover" />
+          ) : (
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-campo text-sm font-bold text-verde-petroleo" aria-hidden="true">
+              {obterIniciais(usuario.nome) || '—'}
+            </span>
+          )}
         </div>
       </div>
       <nav aria-label="Navegação rápida" className="sem-barra-rolagem flex gap-2 overflow-x-auto px-5 pb-3 lg:hidden">

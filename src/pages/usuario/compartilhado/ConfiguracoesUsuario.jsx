@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAcessibilidade } from '../../../hooks/useAcessibilidade'
 import useAuth from '../../../hooks/useAuth'
+import { obterIniciais } from '../../../utils/formatadores'
 import OpcaoConfiguracao from './OpcaoConfiguracao'
 
 export default function ConfiguracoesUsuario({ perfil, usuario }) {
@@ -21,9 +22,15 @@ export default function ConfiguracoesUsuario({ perfil, usuario }) {
       <div className="space-y-6">
         <section className="rounded-3xl border border-divisoria bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-4 border-b border-divisoria pb-6">
-          <img src={usuario.foto} alt="" className="h-20 w-20 rounded-full border-2 border-verde-petroleo object-cover" />
+          {usuario.foto ? (
+            <img src={usuario.foto} alt="" className="h-20 w-20 rounded-full border-2 border-verde-petroleo object-cover" />
+          ) : (
+            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-verde-petroleo bg-campo text-xl font-bold text-verde-petroleo" aria-hidden="true">
+              {obterIniciais(usuario.nome) || '—'}
+            </span>
+          )}
           <div>
-            <h2 className="font-titulo text-2xl text-verde-titulo">{usuario.nome}</h2>
+            {usuario.nome && <h2 className="font-titulo text-2xl text-verde-titulo">{usuario.nome}</h2>}
             <p className="text-texto-secundario">
               {perfil === 'cliente' ? usuario.negocio : usuario.cargo}
             </p>
@@ -38,7 +45,7 @@ export default function ConfiguracoesUsuario({ perfil, usuario }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl bg-campo p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-texto-secundario">Nome</p>
-              <p className="mt-1 font-semibold text-verde-titulo">{usuario.nome}</p>
+              <p className="mt-1 font-semibold text-verde-titulo">{usuario.nome || '—'}</p>
             </div>
             <div className="rounded-2xl bg-campo p-4">
               <p className="text-xs font-bold uppercase tracking-wider text-texto-secundario">Perfil</p>
